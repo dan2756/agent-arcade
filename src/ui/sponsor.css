@@ -1,0 +1,100 @@
+.sponsor {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  animation: pulse-in 0.5s ease;
+  color: #1d1b17;
+}
+
+.sponsor-v-tile {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sponsor-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #6b6559;
+  margin-bottom: 6px;
+}
+
+.sponsor-line {
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.35;
+  padding-right: 28px;
+}
+
+.sponsor-domain {
+  font-size: 9px;
+  color: rgba(0, 0, 0, 0.5);
+}
+
+.sponsor-poster {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: 55%;
+  font: 800 17px/1.02 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  letter-spacing: -0.02em;
+  z-index: 1;
+}
+
+.sponsor-brand {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  font: 700 9px system-ui, sans-serif;
+  z-index: 1;
+}
+
+.sponsor-figure {
+  position: absolute;
+  right: 6%;
+  bottom: -18%;
+  width: 42%;
+  aspect-ratio: 0.8;
+  border-radius: 45% 45% 8px 8px;
+  background: radial-gradient(circle at 50% 22%, #f2d2b6 0 18%, transparent 19%),
+    radial-gradient(ellipse at 50% 85%, rgba(255, 255, 255, 0.55) 0 55%, transparent 56%);
+  opacity: 0.85;
+}
+
+.sponsor-dollar {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #36b04f;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(20, 120, 40, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  z-index: 2;
+}
+
+.sponsor-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted);
+  border: 1px dashed var(--line-strong);
+  background: var(--panel);
+  font-size: 10px;
+}
+
+.sponsor-empty button {
+  text-decoration: underline;
+}

@@ -1,0 +1,135 @@
+.ww {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.ww-svg,
+.ww-plant,
+.ww-sparks {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.ww-plant {
+  pointer-events: auto;
+}
+.ww-sparks {
+  z-index: 3;
+}
+.ww-cards {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.ww-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 10px 14px 10px 16px;
+  background: linear-gradient(90deg, #f4f2ed, #fdfcfa 30%);
+  border: 1px solid #ddd8cc;
+  border-radius: 3px;
+  box-shadow: 0 1px 0 #fff inset, 0 2px 6px rgba(40, 30, 10, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--ink-2);
+  transform-origin: center;
+  will-change: transform;
+}
+.ww-card.active {
+  background: linear-gradient(90deg, #f6ead0, #fcf2dc 30%);
+  border-color: var(--amber);
+  box-shadow: 0 0 0 1px rgba(231, 176, 58, 0.35), 0 4px 14px rgba(231, 176, 58, 0.18);
+}
+.ww-card.active::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 52%;
+  width: 2px;
+  height: 18px;
+  background: var(--amber);
+}
+.ww-card.empty {
+  opacity: 0.45;
+}
+.ww-slot {
+  font-size: 9.5px;
+  color: var(--muted);
+}
+.ww-card.active .ww-slot {
+  color: var(--amber-ink);
+}
+.ww-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  white-space: nowrap;
+}
+.ww-title b {
+  font-size: 17px;
+  color: var(--ink);
+  letter-spacing: 0.03em;
+}
+.ww-hist {
+  align-self: center;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 16px;
+  margin: -2px 0 2px;
+}
+.ww-hist i {
+  width: 3px;
+  background: #3b3833;
+  border-radius: 0.5px;
+}
+.ww-card.active .ww-hist i {
+  background: var(--amber);
+}
+.ww-args {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: 10.5px;
+}
+.ww-flow {
+  stroke-dasharray: 10 400;
+  stroke-dashoffset: 410;
+  animation: ww-flow 0.9s ease-out forwards;
+}
+@keyframes ww-flow {
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.2;
+  }
+}
+.ww-feed {
+  stroke-dasharray: 3 6;
+  animation: ww-feed 1.2s linear infinite;
+  opacity: 0.85;
+}
+@keyframes ww-feed {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+.ww-level {
+  transition: y 0.8s ease;
+}
+.ww-sponsor-frame {
+  width: 100%;
+  height: 100%;
+  padding: 9px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(90deg, #f08a3c 0 3px, #f7b27a 3px 5px);
+  box-shadow: 0 0 22px rgba(240, 120, 40, 0.55);
+}
