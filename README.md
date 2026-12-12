@@ -4,6 +4,7 @@ A recreation of the CrommaCode screen recording: a desktop-style shell for Claud
 
 ```
 npm install
+npm test
 npm run dev      # http://localhost:5173 — demo stream + live transcripts
 npm run build && npm start   # production build on http://localhost:4317
 ```
