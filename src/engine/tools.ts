@@ -68,6 +68,23 @@ export function tool(id: string): ToolDef {
 
 export const slotLabel = (t: ToolDef) => `S${String(t.slot).padStart(2, '0')}/${TOOL_COUNT}`
 
+const INSTALL = /^(install|i|add|remove|rm|uninstall|update|ci|link|unlink)$/
+
+/** Bash/PowerShell text after a leading `cd … &&`, plus the executable and its positional args. */
+function bashCommand(arg: string) {
+  const cmd = arg.trim().replace(/^(cd [^&;]+(&&|;)\s*)+/, '')
+  const words = cmd.split(/\s+/).filter(Boolean)
+  const first = (words[0] ?? '').replace(/^.*[\\/]/, '').replace(/\.(?:exe|cmd|bat)$/i, '')
+  const pos: string[] = []
+  for (let i = 1; i < words.length; i++) {
+    const w = words[i]
+    if (w === '--') break
+    if (w.startsWith('-') || w.startsWith('+')) continue
+    pos.push(w)
+  }
+  return { cmd, first, pos }
+}
+
 /** Map a real Claude Code tool call to a slot id (Bash is split by command). */
 export function classifyTool(name: string, arg = ''): string {
   switch (name) {
@@ -110,27 +127,43 @@ export function classifyTool(name: string, arg = ''): string {
     return 'MCP_SUPABASE'
   }
   if (name === 'Bash' || name === 'PowerShell') {
-    const cmd = arg.trim().replace(/^(cd [^&;]+(&&|;)\s*)+/, '')
-    const first = cmd.split(/\s+/)[0]?.replace(/^.*[\\/]/, '') ?? ''
+    const { cmd, first, pos } = bashCommand(arg)
     if (first === 'git' || first === 'gh') return 'GIT'
     if (first === 'ls' || first === 'dir' || first === 'tree') return 'LS'
-    if (/^python3?$|^uv$|^pip3?$|^pytest$/.test(first)) return first === 'pytest' ? 'TEST' : 'PYTHON'
+    if (first === 'pytest' || first === 'vitest' || first === 'jest') return 'TEST'
+    if (/^python3?$|^uv$/.test(first)) {
+      // `python -m pytest` / `uv run pytest` are test runs; `pip install pytest` is not.
+      const mod = pos[0] === 'run' ? pos[1] : pos[0]
+      if (mod === 'pytest' || mod === 'unittest') return 'TEST'
+      return 'PYTHON'
+    }
+    if (/^pip3?$/.test(first)) return 'PYTHON'
     if (first === 'docker' || first === 'docker-compose') return 'DOCKER'
     if (first === 'npm' || first === 'npx' || first === 'pnpm' || first === 'yarn') {
-      if (/\b(test|vitest|jest)\b/.test(cmd)) return 'TEST'
-      if (/\b(lint|eslint|tsc)\b/.test(cmd)) return 'LINT'
-      if (/\b(run|dev|start)\b/.test(cmd)) return 'RUN'
+      // Match the subcommand, not a package name (`npm install vitest` is not a test run).
+      if (!INSTALL.test(pos[0] ?? '')) {
+        if (/\b(test|vitest|jest)\b/.test(cmd)) return 'TEST'
+        if (/\b(lint|eslint|tsc)\b/.test(cmd)) return 'LINT'
+        if (/\b(run|dev|start)\b/.test(cmd)) return 'RUN'
+      }
       return 'NPM'
     }
-    if (first === 'cargo') return /\btest\b/.test(cmd) ? 'TEST' : /\bclippy\b/.test(cmd) ? 'LINT' : 'CARGO'
-    if (first === 'bun') return /\btest\b/.test(cmd) ? 'TEST' : 'BUN'
+    if (first === 'cargo') {
+      if (pos[0] === 'test') return 'TEST'
+      if (pos[0] === 'clippy') return 'LINT'
+      return 'CARGO'
+    }
+    if (first === 'bun') {
+      if (!INSTALL.test(pos[0] ?? '') && /\btest\b/.test(cmd)) return 'TEST'
+      return 'BUN'
+    }
     if (first === 'curl' || first === 'wget') return 'CURL'
     if (/^(rg|grep|ag)$/.test(first)) return 'GREP'
     if (/^(cat|head|tail|sed)$/.test(first)) return 'READ'
     if (/^(prettier|rustfmt|gofmt|black)$/.test(first)) return 'FORMAT'
     if (first === 'diff') return 'DIFF'
     if (/^(eslint|tsc|ruff|clippy)$/.test(first)) return 'LINT'
-    if (/^(vitest|jest|go)$/.test(first) && /test/.test(cmd)) return 'TEST'
+    if (first === 'go' && pos[0] === 'test') return 'TEST'
     return 'BASH'
   }
   return 'TASK'
