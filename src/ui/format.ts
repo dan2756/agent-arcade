@@ -1,7 +1,13 @@
+const trim = (n: number, digits: number) => n.toFixed(digits).replace(/\.?0+$/, '')
+
 export function compact(n: number): string {
-  if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, '') + 'B'
-  if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M'
-  if (n >= 1e4) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'k'
+  // toFixed rounds 999.95k up to "1000.0k" and 999.995M up to "1000.00M"; step up a unit instead.
+  if (n >= 1e9 || (n >= 1e6 && n / 1e6 >= 999.995)) return trim(n / 1e9, 1) + 'B'
+  if (n >= 1e6) return trim(n / 1e6, 2) + 'M'
+  if (n >= 1e4) {
+    if (n / 1e3 >= 999.95) return trim(n / 1e6, 2) + 'M'
+    return trim(n / 1e3, 1) + 'k'
+  }
   return String(Math.round(n))
 }
 
