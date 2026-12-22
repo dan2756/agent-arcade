@@ -62,3 +62,14 @@ test('strips windows executable suffixes and paths', () => {
   assert.equal(bash('npm.cmd test'), 'TEST')
   assert.equal(classifyTool('PowerShell', 'pytest.exe -q'), 'TEST')
 })
+
+test('maps formatter and bun lint commands onto Format and Lint', () => {
+  assert.equal(bash('npx prettier --write src'), 'FORMAT')
+  assert.equal(bash('yarn prettier'), 'FORMAT')
+  assert.equal(bash('pnpm exec prettier --check .'), 'FORMAT')
+  assert.equal(bash('cargo fmt'), 'FORMAT')
+  assert.equal(bash('bun run lint'), 'LINT')
+  assert.equal(bash('bunx vitest'), 'TEST')
+  assert.equal(bash('npm install prettier'), 'NPM')
+  assert.equal(bash('bun add eslint'), 'BUN')
+})

@@ -139,22 +139,28 @@ export function classifyTool(name: string, arg = ''): string {
     }
     if (/^pip3?$/.test(first)) return 'PYTHON'
     if (first === 'docker' || first === 'docker-compose') return 'DOCKER'
-    if (first === 'npm' || first === 'npx' || first === 'pnpm' || first === 'yarn') {
+    if (first === 'npm' || first === 'npx' || first === 'pnpm' || first === 'yarn' || first === 'bunx') {
       // Match the subcommand, not a package name (`npm install vitest` is not a test run).
       if (!INSTALL.test(pos[0] ?? '')) {
         if (/\b(test|vitest|jest)\b/.test(cmd)) return 'TEST'
         if (/\b(lint|eslint|tsc)\b/.test(cmd)) return 'LINT'
+        if (/\b(prettier|rustfmt|gofmt|black)\b/.test(cmd)) return 'FORMAT'
         if (/\b(run|dev|start)\b/.test(cmd)) return 'RUN'
       }
-      return 'NPM'
+      return first === 'bunx' ? 'BUN' : 'NPM'
     }
     if (first === 'cargo') {
       if (pos[0] === 'test') return 'TEST'
       if (pos[0] === 'clippy') return 'LINT'
+      if (pos[0] === 'fmt') return 'FORMAT'
       return 'CARGO'
     }
     if (first === 'bun') {
-      if (!INSTALL.test(pos[0] ?? '') && /\btest\b/.test(cmd)) return 'TEST'
+      if (!INSTALL.test(pos[0] ?? '')) {
+        if (/\btest\b/.test(cmd)) return 'TEST'
+        if (/\b(lint|eslint|tsc)\b/.test(cmd)) return 'LINT'
+        if (/\b(prettier|rustfmt|gofmt|black)\b/.test(cmd)) return 'FORMAT'
+      }
       return 'BUN'
     }
     if (first === 'curl' || first === 'wget') return 'CURL'
