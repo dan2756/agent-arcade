@@ -215,15 +215,41 @@ function fileMeta(p, root) {
   return meta
 }
 
+/** True when `start` is 0 or the previous byte is a newline, so `start` is the first byte of a line. */
+function atLineStart(p, start) {
+  if (start <= 0) return true
+  const fd = fs.openSync(p, 'r')
+  try {
+    const buf = Buffer.alloc(1)
+    return fs.readSync(fd, buf, 0, 1, start - 1) === 1 && buf[0] === 0x0a
+  } finally {
+    fs.closeSync(fd)
+  }
+}
+
 /** Read bytes [start, end) and return the complete lines plus the number of bytes they span. */
 function readLines(p, start, end) {
   const fd = fs.openSync(p, 'r')
   try {
-    const buf = Buffer.alloc(end - start)
+    const size = fs.fstatSync(fd).size
+    const buf = Buffer.alloc(Math.max(0, end - start))
     const data = buf.subarray(0, fs.readSync(fd, buf, 0, buf.length, start))
     const lastNl = data.lastIndexOf(0x0a)
-    if (lastNl < 0) return { lines: [], bytes: 0 }
-    return { lines: data.subarray(0, lastNl + 1).toString('utf8').split('\n'), bytes: lastNl + 1 }
+    let bytes = lastNl < 0 ? 0 : lastNl + 1
+    // A finished transcript may omit the final newline. Keep that record once it is complete JSON.
+    if (end >= size && data.length > bytes) {
+      const tail = data.subarray(bytes).toString('utf8').trim()
+      if (tail) {
+        try {
+          JSON.parse(tail)
+          bytes = data.length
+        } catch {
+          /* incomplete record: wait for the rest of the line */
+        }
+      }
+    }
+    if (!bytes) return { lines: [], bytes: 0 }
+    return { lines: data.subarray(0, bytes).toString('utf8').split('\n'), bytes }
   } finally {
     fs.closeSync(fd)
   }
@@ -277,7 +303,7 @@ export function handleLive(req, res) {
   /** Start tracking a file we haven't read: resumed old transcripts can be huge, so begin near the end. */
   const track = (f) => {
     const offset = Math.max(0, f.size - OTHER_SESSION_BYTES)
-    const t = { offset, meta: fileMeta(f.path, root), mtime: f.mtime, partial: offset > 0 }
+    const t = { offset, meta: fileMeta(f.path, root), mtime: f.mtime, partial: offset > 0 && !atLineStart(f.path, offset) }
     tracked.set(f.path, t)
     return t
   }
@@ -307,7 +333,7 @@ export function handleLive(req, res) {
     } catch {
       continue
     }
-    if (start > 0) read.lines.shift() // first line is partial
+    if (start > 0 && !atLineStart(f.path, start)) read.lines.shift() // first line is partial
     for (const line of read.lines) if (line) backfill.push(...parseLine(line, meta))
     meta.changed = false
     tracked.set(f.path, { offset: start + read.bytes, meta, mtime: f.mtime })
@@ -371,7 +397,7 @@ export function handleLive(req, res) {
       if (f.size < t.offset) {
         // truncated or rewritten: restart near the end
         t.offset = Math.max(0, f.size - OTHER_SESSION_BYTES)
-        t.partial = t.offset > 0
+        t.partial = t.offset > 0 && !atLineStart(f.path, t.offset)
       }
       if (f.size === t.offset) continue
       t.mtime = f.mtime
