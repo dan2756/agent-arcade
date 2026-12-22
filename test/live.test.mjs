@@ -4,7 +4,7 @@ import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { handleLive } from '../server/live.mjs'
+import { handleLive, summarizeInput } from '../server/live.mjs'
 
 const BACKFILL_BYTES = 12 * 1024 * 1024
 
@@ -73,6 +73,12 @@ async function withLiveServer(files, fn) {
     fs.rmSync(root, { recursive: true, force: true })
   }
 }
+
+test('summarizes PowerShell commands and notebook paths', () => {
+  assert.deepEqual(summarizeInput('PowerShell', { command: 'Get-ChildItem' }), { arg: 'Get-ChildItem' })
+  assert.deepEqual(summarizeInput('NotebookRead', { notebook_path: 'nb.ipynb' }), { arg: 'nb.ipynb', file: 'nb.ipynb' })
+  assert.deepEqual(summarizeInput('Bash', { command: 'git status' }), { arg: 'git status' })
+})
 
 test('backfill includes a final transcript line that has no trailing newline', async () => {
   const body = rec('no-nl', 'a', 'echo one') + '\n' + rec('no-nl', 'b', 'echo two')
