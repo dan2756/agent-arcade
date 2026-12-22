@@ -61,6 +61,7 @@ export function summarizeInput(name, input = {}) {
     case 'Edit':
     case 'MultiEdit':
     case 'NotebookEdit':
+    case 'NotebookRead':
       return { arg: short(input.file_path || input.notebook_path), file: input.file_path || input.notebook_path }
     case 'Grep':
       return { arg: short(`${input.pattern ?? ''}${input.path ? ' · ' + input.path : ''}`) }
@@ -69,6 +70,7 @@ export function summarizeInput(name, input = {}) {
     case 'LS':
       return { arg: short(input.path) }
     case 'Bash':
+    case 'PowerShell':
       return { arg: short(input.command) }
     case 'WebFetch':
       return { arg: short(input.url) }
