@@ -38,6 +38,16 @@ export function resolveStatic(distDir, pathname) {
   return fallback
 }
 
+/** Write `file` to the response. A read error closes the socket instead of crashing the process. */
+export function pipeStatic(res, file) {
+  res.writeHead(200, { 'Content-Type': types[path.extname(file)] ?? 'application/octet-stream' })
+  const stream = fs.createReadStream(file)
+  stream.on('error', () => {
+    if (!res.destroyed) res.destroy()
+  })
+  stream.pipe(res)
+}
+
 export function startServer() {
   return http
     .createServer((req, res) => {
@@ -51,9 +61,7 @@ export function startServer() {
       }
       if (url.pathname === '/api/live') return handleLive(req, res)
       if (url.pathname === '/api/rot') return handleRot(req, res)
-      const file = resolveStatic(dist, url.pathname)
-      res.writeHead(200, { 'Content-Type': types[path.extname(file)] ?? 'application/octet-stream' })
-      fs.createReadStream(file).pipe(res)
+      pipeStatic(res, resolveStatic(dist, url.pathname))
     })
     .listen(port, '127.0.0.1', () => console.log(`CrommaCode on http://localhost:${port}`))
 }
