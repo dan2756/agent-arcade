@@ -86,3 +86,15 @@ test('maps formatter and bun lint commands onto Format and Lint', () => {
   assert.equal(bash('npm install prettier'), 'NPM')
   assert.equal(bash('bun add eslint'), 'BUN')
 })
+
+test('maps go fmt, ruff format, and PowerShell inspection commands', () => {
+  assert.equal(bash('go fmt ./...'), 'FORMAT')
+  assert.equal(bash('gofmt -w .'), 'FORMAT')
+  assert.equal(bash('ruff format .'), 'FORMAT')
+  assert.equal(bash('ruff check .'), 'LINT')
+  assert.equal(classifyTool('PowerShell', 'Get-ChildItem'), 'LS')
+  assert.equal(classifyTool('PowerShell', 'gci src'), 'LS')
+  assert.equal(classifyTool('PowerShell', 'Get-Content README.md'), 'READ')
+  assert.equal(classifyTool('PowerShell', 'Select-String TODO src'), 'GREP')
+  assert.equal(bash('Get-ChildItem'), 'BASH')
+})
