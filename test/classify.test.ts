@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { classifyTool } from '../src/engine/tools.ts'
+import { classifyTool, countsAsEdit, fileTouchKind } from '../src/engine/tools.ts'
 
 const bash = (arg: string) => classifyTool('Bash', arg)
 
@@ -61,6 +61,19 @@ test('strips windows executable suffixes and paths', () => {
   assert.equal(bash('git.exe status'), 'GIT')
   assert.equal(bash('npm.cmd test'), 'TEST')
   assert.equal(classifyTool('PowerShell', 'pytest.exe -q'), 'TEST')
+})
+
+test('counts notebook edits without treating notebook reads as edits', () => {
+  assert.equal(countsAsEdit('EDIT'), true)
+  assert.equal(countsAsEdit('WRITE'), true)
+  assert.equal(countsAsEdit('NOTEBOOK', 'NotebookEdit'), true)
+  assert.equal(countsAsEdit('NOTEBOOK', 'NotebookRead'), false)
+  assert.equal(countsAsEdit('READ'), false)
+  assert.equal(fileTouchKind('NOTEBOOK', 'NotebookRead'), 'read')
+  assert.equal(fileTouchKind('NOTEBOOK', 'NotebookEdit'), 'edit')
+  assert.equal(fileTouchKind('NOTEBOOK'), 'edit')
+  assert.equal(fileTouchKind('READ'), 'read')
+  assert.equal(fileTouchKind('FORMAT'), 'edit')
 })
 
 test('maps formatter and bun lint commands onto Format and Lint', () => {
