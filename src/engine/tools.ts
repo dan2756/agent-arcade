@@ -68,6 +68,19 @@ export function tool(id: string): ToolDef {
 
 export const slotLabel = (t: ToolDef) => `S${String(t.slot).padStart(2, '0')}/${TOOL_COUNT}`
 
+/** NotebookEdit shares the NOTEBOOK slot with NotebookRead, so the original name decides. */
+export function countsAsEdit(toolId: string, name = ''): boolean {
+  return toolId === 'EDIT' || toolId === 'WRITE' || name === 'NotebookEdit'
+}
+
+/** How a file touch should be tallied on the Files page. */
+export function fileTouchKind(toolId: string, name = ''): 'read' | 'edit' | 'write' | 'other' {
+  if (name === 'NotebookRead' || toolId === 'READ') return 'read'
+  if (toolId === 'WRITE') return 'write'
+  if (toolId === 'EDIT' || toolId === 'FORMAT' || name === 'NotebookEdit' || toolId === 'NOTEBOOK') return 'edit'
+  return 'other'
+}
+
 const INSTALL = /^(install|i|add|remove|rm|uninstall|update|ci|link|unlink)$/
 
 /** Bash/PowerShell text after a leading `cd … &&`, plus the executable and its positional args. */

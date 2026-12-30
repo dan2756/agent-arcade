@@ -1,6 +1,7 @@
 // Achievements are our own gamification layer on top of the reference app.
 // Unlocks persist in localStorage; `check` runs after every live tool call.
 import type { Engine, ToolCall } from './engine'
+import { countsAsEdit } from './tools'
 
 export interface Achievement {
   id: string
@@ -33,7 +34,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     check: (e) => e.recentCalls(5).every((c) => c.toolId === 'GREP') && e.calls.length >= 5,
   },
   { id: 'polyglot', title: 'Polyglot', body: '12 different tools fired this session.', check: (e) => distinctLive(e) >= 12 },
-  { id: 'shipwright', title: 'Shipwright', body: 'An Edit followed by a Test.', check: (e, c) => c.toolId === 'TEST' && e.recentCalls(2)[1]?.toolId === 'EDIT' },
+  { id: 'shipwright', title: 'Shipwright', body: 'An Edit followed by a Test.', check: (e, c) => c.toolId === 'TEST' && countsAsEdit(e.recentCalls(2)[1]?.toolId ?? '', e.recentCalls(2)[1]?.name) },
   { id: 'reader', title: 'Read the manual', body: 'READ passed 1,500 calls.', check: (e) => count(e, 'READ') >= 1500 },
   { id: 'level-5', title: 'Level 5', body: 'Keep the swarm busy.', check: (e) => e.level >= 5 },
   // awarded by game modes

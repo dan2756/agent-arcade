@@ -16,6 +16,7 @@ import {
   SquareSlash,
 } from 'lucide-react'
 import { engine, useEngineValue, useOnCall, type ToolCall } from '../engine/engine'
+import { countsAsEdit } from '../engine/tools'
 import { ago, compact } from '../ui/format'
 import './pages.css'
 
@@ -147,7 +148,7 @@ export default function RotPage() {
   // In live mode, edits by the agents treat rot: mark the file and rescan once the burst settles.
   const onCall = useCallback(
     (c: ToolCall) => {
-      if (!target.startsWith('live:') || !report || !c.file || (c.toolId !== 'EDIT' && c.toolId !== 'WRITE')) return
+      if (!target.startsWith('live:') || !report || !c.file || !countsAsEdit(c.toolId, c.name)) return
       const norm = c.file.replace(/\\/g, '/')
       const hit = report.rotting.find((f) => norm === f.path || norm.endsWith('/' + f.path))
       if (hit) setTreated((s) => (s.has(hit.path) ? s : new Set(s).add(hit.path)))

@@ -1,7 +1,7 @@
 import { memo, useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, FileText, Flame, Folder, Search, X } from 'lucide-react'
 import { useEngine, type ToolCall } from '../engine/engine'
-import { tool } from '../engine/tools'
+import { fileTouchKind, tool } from '../engine/tools'
 import { ToolIcon } from '../ui/ToolIcon'
 import { ago, compact, pad2 } from '../ui/format'
 import { useSize } from '../ui/useSize'
@@ -64,9 +64,10 @@ function aggregate(calls: ToolCall[]): FileAgg[] {
       }
       map.set(c.file, f)
     }
-    if (c.toolId === 'READ') f.reads++
-    else if (c.toolId === 'EDIT' || c.toolId === 'FORMAT' || c.toolId === 'NOTEBOOK') f.edits++
-    else if (c.toolId === 'WRITE') f.writes++
+    const kind = fileTouchKind(c.toolId, c.name)
+    if (kind === 'read') f.reads++
+    else if (kind === 'edit') f.edits++
+    else if (kind === 'write') f.writes++
     else f.other++
     f.total++
     if (c.t >= f.lastAt) {

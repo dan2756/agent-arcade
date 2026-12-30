@@ -1,7 +1,7 @@
 // Central event store. Sources (demo simulator or live transcripts) push tool calls in;
 // the shell reads aggregates via useEngine(); game modes subscribe to individual calls via onCall().
 import { useEffect, useRef, useState } from 'react'
-import { TOOLS, classifyTool, tool } from './tools'
+import { TOOLS, classifyTool, countsAsEdit, tool } from './tools'
 import { DEMO_SESSION_TITLE, DEMO_TRANSCRIPT, demoArg } from './demoData'
 import { ACHIEVEMENTS, type Achievement } from './achievements'
 
@@ -14,6 +14,8 @@ export interface ToolCall {
   arg: string
   file?: string
   tokens: number
+  /** Original Claude tool name, e.g. NotebookEdit. Demo calls omit it. */
+  name?: string
 }
 
 export interface AgentInfo {
@@ -221,7 +223,7 @@ class Engine {
     this.calls.push(call)
     if (this.calls.length > KEEP_CALLS) this.calls.splice(0, this.calls.length - KEEP_CALLS)
     this.totals.calls++
-    if (call.toolId === 'EDIT' || call.toolId === 'WRITE') this.totals.edits++
+    if (countsAsEdit(call.toolId, call.name)) this.totals.edits++
     if (call.file && !this.fileSet.has(call.file)) {
       if (this.fileSet.size >= MAX_FILES_TRACKED) this.fileSet.clear()
       this.fileSet.add(call.file)
@@ -538,7 +540,7 @@ class Engine {
   private ingestLive(e: LiveEvent, live: boolean) {
     if (e.kind === 'call') {
       const toolId = classifyTool(e.name, e.arg)
-      this.ingest({ t: e.ts, toolId: tool(toolId).id, agentId: e.agentId, arg: e.arg, file: e.file, tokens: 0 }, live)
+      this.ingest({ t: e.ts, toolId: tool(toolId).id, agentId: e.agentId, arg: e.arg, file: e.file, tokens: 0, name: e.name }, live)
     } else if (e.kind === 'thinking') {
       this.totals.thinking++
     } else if (e.kind === 'tokens') {
