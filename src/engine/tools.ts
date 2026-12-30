@@ -181,8 +181,16 @@ export function classifyTool(name: string, arg = ''): string {
     if (/^(cat|head|tail|sed)$/.test(first)) return 'READ'
     if (/^(prettier|rustfmt|gofmt|black)$/.test(first)) return 'FORMAT'
     if (first === 'diff') return 'DIFF'
-    if (/^(eslint|tsc|ruff|clippy)$/.test(first)) return 'LINT'
+    if (first === 'ruff') return pos[0] === 'format' ? 'FORMAT' : 'LINT'
+    if (/^(eslint|tsc|clippy)$/.test(first)) return 'LINT'
     if (first === 'go' && pos[0] === 'test') return 'TEST'
+    if (first === 'go' && pos[0] === 'fmt') return 'FORMAT'
+    if (name === 'PowerShell') {
+      const ps = first.toLowerCase()
+      if (ps === 'get-childitem' || ps === 'gci') return 'LS'
+      if (ps === 'get-content' || ps === 'gc') return 'READ'
+      if (ps === 'select-string' || ps === 'sls') return 'GREP'
+    }
     return 'BASH'
   }
   return 'TASK'
